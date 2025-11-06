@@ -1,0 +1,88 @@
+		.manual-audio-btn {
+			background: #3498db;
+			color: #fff;
+			border: none;
+			border-radius: 4px;
+			padding: 7px 16px;
+			margin: 0 6px 6px 0;
+			font-size: 1em;
+			cursor: pointer;
+			transition: background 0.2s;
+		}
+		.manual-audio-btn:hover {
+			background: #217dbb;
+		}
+		body {
+			font-family: 'Segoe UI', Arial, sans-serif;
+			background: #f8f9fa;
+			margin: 0;
+			padding: 0 0 40px 0;
+		}
+		h2 {
+			margin-top: 24px;
+			margin-bottom: 12px;
+			color: #2c3e50;
+			text-align: left;
+			letter-spacing: 1px;
+		}
+		#manualPlay {
+			margin-bottom: 18px;
+		}
+		table {
+			width: 100%;
+			max-width: 900px;
+			margin: 0 auto 24px auto;
+			border-collapse: collapse;
+			background: #fff;
+			box-shadow: 0 2px 8px rgba(44,62,80,0.07);
+		}
+		thead th {
+			background: #2980b9;
+			color: #fff;
+			font-weight: 600;
+			padding: 10px 6px;
+			border-bottom: 2px solid #2471a3;
+		}
+		tbody td {
+			padding: 8px 6px;
+			border-bottom: 1px solid #e1e4e8;
+			text-align: center;
+			font-size: 1em;
+		}
+		tbody tr:nth-child(even) {
+			background: #f4f8fb;
+		}
+		tbody tr:hover {
+			background: #eaf6ff;
+		}
+		td[style*="font-weight:bold"] {
+			background: #f0f3f6;
+			color: #2c3e50;
+			font-weight: bold;
+		}
+		small {
+			color: #888;
+		}
+		@media (max-width: 700px) {
+			table, thead, tbody, th, td, tr {
+				display: block;
+			}
+			thead {
+				display: none;
+			}
+			tbody td {
+				border: none;
+				border-bottom: 1px solid #e1e4e8;
+				position: relative;
+				padding-left: 50%;
+			}
+			tbody td:before {
+				position: absolute;
+				top: 8px;
+				left: 8px;
+				width: 45%;
+				white-space: nowrap;
+				font-weight: bold;
+				color: #2980b9;
+			}
+		}

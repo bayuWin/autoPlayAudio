@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>PENGUMUMAN RSAM</title>
+		<link rel="stylesheet" href="CSS/styletabel.css">
+</head>
+<body>
+	<h2 style="text-align:center;">PENGUMUMAN RSAM</h2>
+	<table border="1" cellpadding="6" style="border-collapse:collapse; margin-bottom:20px;">
+		<thead id="jadwalThead"></thead>
+		<tbody id="jadwalTbody"></tbody>
+	</table>
+	<figure style="text-align:center;">
+		<audio id="audioPlayer" controls autoplay style="width:350px; margin:0 auto; display:block;">
+			Your browser does not support the audio element.
+		</audio>
+	</figure>
+	<script>
+	// Jadwal dari gambar
+	const schedule = [
+		// Setiap hari
+		{ days: [0,1,2,3,4,5,6], hour: 12, minute: 0, file: 'AUDIO/MEROKOK.mp4', label: 'DILARANG MEROKOK' },
+		{ days: [0,1,2,3,4,5,6], hour: 20, minute: 0, file: 'AUDIO/MEROKOK.mp4', label: 'DILARANG MEROKOK' },
+		{ days: [0,1,2,3,4,5,6], hour: 13, minute: 0, file: 'AUDIO/KUNJUNGAN BERGANTIAN.m4a', label: 'JAM KUNJUNG BERGANTIAN' },
+		{ days: [0,1,2,3,4,5,6], hour: 19, minute: 0, file: 'AUDIO/KUNJUNGAN BERAKHIR.mp4', label: 'JAM KUNJUNG BERAKHIR' },
+		// Senin (Monday=1)
+		{ days: [1], hour: 10, minute: 0, file: 'AUDIO/Indonesia Raya.mp3', label: 'INDONESIA RAYA' },
+		// Selasa (Tuesday=2)
+		{ days: [2], hour: 10, minute: 0, file: 'AUDIO/Core Values ASN BerAKHLAK.mp3', label: 'CORE VALUE ASN BERAKHLAK' },
+		// Kamis (Thursday=4)
+		{ days: [4], hour: 10, minute: 0, file: 'AUDIO/Indonesia Raya.mp3', label: 'INDONESIA RAYA' },
+		{ days: [4], hour: 10, minute: 0, file: 'AUDIO/Pancasila.mp3', label: 'NASKAH PANCASILA' },
+		// Jumat (Friday=5)
+		{ days: [5], hour: 10, minute: 0, file: 'AUDIO/Core Values ASN BerAKHLAK.mp3', label: 'CORE VALUE ASN BERAKHLAK' },
+	];
+
+	// Helper untuk konversi hari angka ke string
+	const hariMap = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+	// Mendapatkan semua kombinasi hari-jam unik
+	function getAllTimeSlots() {
+		const allDays = [0,1,2,3,4,5,6];
+		const allTimes = Array.from(new Set(schedule.map(s => `${String(s.hour).padStart(2,'0')}:${String(s.minute).padStart(2,'0')}`)));
+		return { allDays, allTimes };
+	}
+
+	// Render tabel horizontal (hari sebagai baris, jam sebagai kolom)
+
+	function renderJadwalTableHorizontal() {
+		const { allDays, allTimes } = getAllTimeSlots();
+		const thead = document.getElementById('jadwalThead');
+		const tbody = document.getElementById('jadwalTbody');
+
+		// Baris tombol manual play (DILARANG MEROKOK dan JAM KUNJUNG BERGANTIAN di atas kolom masing-masing)
+		let manualBtnRow = '<tr><th></th>';
+		allTimes.forEach((t, idx) => {
+			const [hour, minute] = t.split(':').map(Number);
+			let btns = '';
+			// DILARANG MEROKOK
+			const foundMerokok = schedule.find(s => s.label === 'DILARANG MEROKOK' && s.hour === hour && s.minute === minute);
+			if (foundMerokok) {
+				btns += `<button class="manual-audio-btn" onclick="playAudio('${foundMerokok.file}')">DILARANG MEROKOK</button><br>`;
+			}
+			// JAM KUNJUNG BERGANTIAN
+			const foundKunjung = schedule.find(s => s.label === 'JAM KUNJUNG BERGANTIAN' && s.hour === hour && s.minute === minute);
+			if (foundKunjung) {
+				btns += `<button class="manual-audio-btn" onclick="playAudio('${foundKunjung.file}')">JAM KUNJUNG BERGANTIAN</button><br>`;
+			}
+			// JAM KUNJUNG BERAKHIR
+			const foundAkhir = schedule.find(s => s.label === 'JAM KUNJUNG BERAKHIR' && s.hour === hour && s.minute === minute);
+			if (foundAkhir) {
+				btns += `<button class="manual-audio-btn" onclick="playAudio('${foundAkhir.file}')">JAM KUNJUNG BERAKHIR</button><br>`;
+			}
+			// INDONESIA RAYA
+			const foundIndonesia = schedule.find(s => s.label === 'INDONESIA RAYA' && s.hour === hour && s.minute === minute);
+			if (foundIndonesia) {
+				btns += `<button class="manual-audio-btn" onclick="playAudio('${foundIndonesia.file}')">INDONESIA RAYA</button><br>`;
+			}
+			// CORE VALUE ASN BERAKHLAK
+			const foundCore = schedule.find(s => s.label === 'CORE VALUE ASN BERAKHLAK' && s.hour === hour && s.minute === minute);
+			if (foundCore) {
+				btns += `<button class="manual-audio-btn" onclick="playAudio('${foundCore.file}')">CORE VALUE ASN BERAKHLAK</button><br>`;
+			}
+			// NASKAH PANCASILA
+			const foundPancasila = schedule.find(s => s.label === 'NASKAH PANCASILA' && s.hour === hour && s.minute === minute);
+			if (foundPancasila) {
+				btns += `<button class="manual-audio-btn" onclick="playAudio('${foundPancasila.file}')">NASKAH PANCASILA</button>`;
+			}
+			manualBtnRow += `<th>${btns}</th>`;
+		});
+		manualBtnRow += '</tr>';
+
+		// Header jam
+		let jamRow = `<tr style=\"background:#eee;\"><th>Hari/Jam</th>${allTimes.map(t=>`<th>${t}</th>`).join('')}</tr>`;
+
+		thead.innerHTML = manualBtnRow + jamRow;
+
+		// Body
+		tbody.innerHTML = '';
+		allDays.forEach(day => {
+			const tr = document.createElement('tr');
+			tr.innerHTML = `<td style=\"font-weight:bold\">${hariMap[day]}</td>`;
+			allTimes.forEach(time => {
+				const [hour, minute] = time.split(':').map(Number);
+				const found = schedule.filter(s => s.days.includes(day) && s.hour === hour && s.minute === minute);
+				if (found.length > 0) {
+					tr.innerHTML += `<td>${found.map(f=>`${f.label}<br><small>${f.file.replace('AUDIO/','')}</small>`).join('<hr>')}</td>`;
+				} else {
+					tr.innerHTML += '<td>-</td>';
+				}
+			});
+			tbody.appendChild(tr);
+		});
+	}
+	renderJadwalTableHorizontal();
+
+	// Daftar audio unik untuk manual play
+
+
+	function getNow() {
+		const now = new Date();
+		return {
+			day: now.getDay(), // 0=Sunday, 1=Monday, ...
+			hour: now.getHours(),
+			minute: now.getMinutes(),
+		};
+	}
+
+	function getCurrentSchedule() {
+		const now = getNow();
+		// Cari semua jadwal yang cocok dengan waktu sekarang (jam dan menit sama)
+		return schedule.filter(item =>
+			item.days.includes(now.day) &&
+			item.hour === now.hour &&
+			item.minute === now.minute
+		);
+	}
+
+	function playAudio(file) {
+		const audio = document.getElementById('audioPlayer');
+		audio.src = file;
+		audio.play();
+	}
+
+	// Fungsi untuk memutar audio sesuai jadwal, tanpa mengganggu audio yang sedang berjalan
+	// Agar audio hanya diputar sekali per jadwal per menit
+	const playedScheduleMap = new Map();
+	function checkAndPlaySchedule() {
+		const toPlay = getCurrentSchedule();
+		const audio = document.getElementById('audioPlayer');
+		if (toPlay.length > 0) {
+			// Key unik: hari-jam-menit
+			const now = getNow();
+			const key = `${now.day}-${now.hour}-${now.minute}`;
+			if (!playedScheduleMap.has(key)) {
+				let idx = 0;
+				function playNext() {
+					if (idx < toPlay.length) {
+						playAudio(toPlay[idx].file);
+						audio.onended = () => {
+							idx++;
+							playNext();
+						};
+					}
+				}
+				playNext();
+				playedScheduleMap.set(key, true);
+			}
+		}
+		// Bersihkan map agar tidak membesar: hapus entri lebih dari 10 menit lalu
+		const maxAge = 10 * 60 * 1000; // 10 menit
+		const nowTime = Date.now();
+		for (const k of playedScheduleMap.keys()) {
+			const [d, h, m] = k.split('-').map(Number);
+			const keyDate = new Date();
+			keyDate.setHours(h, m, 0, 0);
+			keyDate.setDate(keyDate.getDate() - ((keyDate.getDay() - d + 7) % 7));
+			if (nowTime - keyDate.getTime() > maxAge) {
+				playedScheduleMap.delete(k);
+			}
+		}
+	}
+
+	// Saat halaman dibuka, mainkan audio default jika tidak ada jadwal
+	window.addEventListener('DOMContentLoaded', function() {
+		const toPlay = getCurrentSchedule();
+		if (toPlay.length > 0) {
+			checkAndPlaySchedule();
+		} else {
+			playAudio('AUDIO/Indonesia Raya.mp3');
+		}
+	});
+
+	// Cek jadwal setiap 10 detik, tapi tidak mengganggu audio yang sedang berjalan
+	setInterval(checkAndPlaySchedule, 10000);
+	</script>
+</body>
+</html>
